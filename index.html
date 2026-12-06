@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!--
+  index.html — the single page of the app. Must stay at the repo root
+  (GitHub Pages homepage; service-worker scope).
+
+  TWO LAYERS (JS shows one at a time):
+    1. HOME (#metaScreen) — the INTERVIEWER's screen: one-time phone setup,
+       start an assessment (respondent ID from the main survey), resume an
+       unfinished one, see whether data has reached the server, and
+       supervisor tools (backup file, change setup, clear phone).
+    2. FORM (#formScreen) — the HEALTH WORKER's screen, styled like a real
+       health app. Its hamburger (☰) opens a normal app menu; the last item,
+       "Interviewer options", opens the interviewer panel (resume / end &
+       save / discard). Only the interviewer panel pauses the timing.
+
+  Script order matters: vendor library, config, storage, sync, app.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competency App — Mock Health Record</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ================= HOME — interviewer ================= -->
+  <section id="metaScreen" class="screen">
+    <h1>Competency Assessment</h1>
+    <p id="deviceLine" class="sub"></p>
+
+    <button id="installBtn" class="hidden">Install app on this phone</button>
+    <div id="warnings"></div>
+
+    <!-- One-time setup, done by the supervisor at training. -->
+    <div id="setupCard" class="card hidden">
+      <h2>Set up this phone</h2>
+      <p class="sub">Do this once per phone. Your supervisor will give you these.</p>
+      <label for="interviewerIdInput">Interviewer ID</label>
+      <input type="text" id="interviewerIdInput" autocomplete="off" autocapitalize="characters" />
+      <label for="passphraseInput">Sync password</label>
+      <input type="password" id="passphraseInput" autocomplete="off" />
+      <button id="saveSetupBtn">Save setup</button>
+      <button id="cancelSetupBtn" class="subtle hidden">Cancel</button>
+    </div>
+
+    <!-- Shown when an assessment was interrupted. -->
+    <div id="draftCard" class="card warn hidden">
+      <h2>Unfinished assessment</h2>
+      <p>Respondent <strong id="draftRespondent"></strong> was not finished.</p>
+      <button id="resumeDraftBtn">Continue this assessment</button>
+      <button id="discardDraftBtn" class="danger subtle">Delete it and start fresh</button>
+    </div>
+
+    <!-- Start a new assessment. -->
+    <div id="startCard" class="card">
+      <h2>New assessment</h2>
+      <label for="respondentId">Respondent ID (from main survey)</label>
+      <input type="text" id="respondentId" placeholder="e.g. SVY-04821" autocomplete="off" autocapitalize="characters" />
+      <label for="respondentIdConfirm">Type the same ID again</label>
+      <input type="text" id="respondentIdConfirm" autocomplete="off" autocapitalize="characters" />
+      <p id="ridNote" class="sub hidden"></p>
+      <button id="startBtn">Start assessment</button>
+    </div>
+
+    <!-- Is my data safe? -->
+    <div id="statusCard" class="card">
+      <h2>Data on this phone</h2>
+      <p id="statusHeadline" class="headline"></p>
+      <p id="statusDetail" class="sub"></p>
+      <p id="syncError" class="error-text"></p>
+      <button id="syncNowBtn" class="subtle">Send now</button>
+    </div>
+
+    <details id="supervisorTools" class="card">
+      <summary>Supervisor tools</summary>
+      <p class="sub">Save a backup file at the end of each day and send it to the research team.</p>
+      <button id="exportBtn">Save backup file (CSV)</button>
+      <p id="lastBackup" class="sub"></p>
+      <button id="changeSetupBtn" class="subtle">Change interviewer or sync password</button>
+      <button id="clearBtn" class="danger subtle">Clear this phone…</button>
+    </details>
+
+    <p id="metaStatus" class="status"></p>
+    <p id="versionInfo" class="version-info"></p>
+  </section>
+
+  <!-- ================= FORM — health worker ================= -->
+  <section id="formScreen" class="screen-full hidden">
+    <header class="app-bar">
+      <button id="menuBtn" class="menu-btn" aria-label="Menu">&#9776;</button>
+      <span class="app-bar-title">Immunization Record</span>
+    </header>
+
+    <div class="form-body">
+      <label for="patientName">Beneficiary name</label>
+      <input type="text" id="patientName" placeholder="Full name" />
+
+      <label for="age">Age (years)</label>
+      <input type="number" id="age" min="0" max="120" placeholder="e.g. 2" />
+
+      <label>Sex</label>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="sex" value="Male" /> Male</label>
+        <label class="radio"><input type="radio" name="sex" value="Female" /> Female</label>
+        <label class="radio"><input type="radio" name="sex" value="Other" /> Other</label>
+      </div>
+
+      <label for="mobile">Mobile number</label>
+      <input type="tel" id="mobile" placeholder="10-digit number" />
+
+      <label for="village">Village / area</label>
+      <input type="text" id="village" placeholder="Village or area name" />
+
+      <label for="visitDate">Date of visit</label>
+      <input type="date" id="visitDate" />
+
+      <label for="vaccine">Vaccine given</label>
+      <select id="vaccine">
+        <option value="">Select vaccine…</option>
+        <option value="BCG">BCG</option>
+        <option value="OPV">OPV</option>
+        <option value="Pentavalent">Pentavalent</option>
+        <option value="Measles-Rubella">Measles-Rubella</option>
+        <option value="DPT Booster">DPT Booster</option>
+      </select>
+
+      <label for="dose">Dose number</label>
+      <select id="dose">
+        <option value="">Select dose…</option>
+        <option value="1">Dose 1</option>
+        <option value="2">Dose 2</option>
+        <option value="3">Dose 3</option>
+        <option value="Booster">Booster</option>
+      </select>
+
+      <label>Any adverse reaction reported?</label>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="adverse" value="Yes" /> Yes</label>
+        <label class="radio"><input type="radio" name="adverse" value="No" /> No</label>
+      </div>
+
+      <button id="submitBtn" class="submit">Submit record</button>
+      <p id="formStatus" class="status"></p>
+    </div>
+
+    <!-- App menu (what the health worker sees when tapping ☰). -->
+    <div id="navBackdrop" class="menu-backdrop hidden"></div>
+    <nav id="navPane" class="menu-pane hidden">
+      <div class="nav-head">Health Records</div>
+      <button class="nav-item active" id="navCurrent">Immunization Record</button>
+      <div class="nav-spacer"></div>
+      <button class="nav-item interviewer-item" id="openInterviewerBtn">&#128274; Interviewer options</button>
+    </nav>
+
+    <!-- Interviewer panel (pauses timing while open). -->
+    <div id="ivBackdrop" class="menu-backdrop hidden"></div>
+    <div id="ivPane" class="iv-pane hidden">
+      <h2>Interviewer options</h2>
+      <p class="menu-note">Respondent: <strong id="activeRespondent">—</strong></p>
+      <p class="menu-note">Timing is paused while this is open.</p>
+      <button id="resumeBtn">Back to the form</button>
+      <button id="endBtn">End &amp; save</button>
+      <button id="discardBtn" class="danger subtle">Discard (do not save)</button>
+    </div>
+  </section>
+
+  <script src="js/vendor/localforage.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

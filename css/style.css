@@ -1,0 +1,133 @@
+/*
+  style.css — all visual styling.
+
+  Two visual worlds on purpose:
+    - HOME looks like a plain admin tool for the interviewer (cards).
+    - FORM resembles a real health reporting app (app bar, ☰ menu).
+*/
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  background: #f4f6f8;
+  color: #1a2027;
+}
+
+.hidden { display: none !important; }
+
+/* ============ HOME ============ */
+.screen { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.sub { color: #667085; margin: 4px 0; font-size: 0.9rem; }
+
+.card {
+  background: white;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.card.warn { border-color: #f79009; background: #fffaeb; }
+details.card summary { font-weight: 600; cursor: pointer; padding: 4px 0; }
+
+.headline { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
+.headline.ok { color: #027a48; }
+.headline.pending { color: #b54708; }
+.error-text { color: #b42318; font-weight: 600; margin: 6px 0 0; min-height: 0; }
+.warning {
+  background: #fef3f2; border: 1px solid #fda29b; color: #912018;
+  border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; font-size: 0.9rem;
+}
+
+label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 0.95rem; }
+
+input[type="text"], input[type="number"], input[type="tel"],
+input[type="date"], input[type="password"], select {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  border: 1px solid #cdd5df;
+  border-radius: 8px;
+  background: white;
+}
+
+button {
+  margin-top: 14px;
+  padding: 14px 16px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  width: 100%;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.danger { background: #dc2626; }
+button.subtle { background: #e4e7ec; color: #344054; }
+button.danger.subtle { background: #fee2e2; color: #b42318; }
+
+.status { margin-top: 16px; min-height: 1.2em; font-weight: 600; color: #027a48; }
+.version-info { margin-top: 32px; font-size: 0.8rem; color: #98a2b3; text-align: center; }
+
+/* ============ FORM (health-app look) ============ */
+.screen-full { min-height: 100vh; }
+
+.app-bar {
+  display: flex; align-items: center; gap: 12px;
+  background: #2563eb; color: white;
+  padding: 14px 16px;
+  position: sticky; top: 0; z-index: 10;
+}
+.menu-btn {
+  width: auto; margin: 0; padding: 0 6px;
+  background: transparent; color: white;
+  font-size: 1.5rem; line-height: 1;
+}
+.app-bar-title { font-size: 1.1rem; font-weight: 600; }
+
+.form-body { max-width: 520px; margin: 0 auto; padding: 16px 20px 40px; }
+
+.radio-row { display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+.radio { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+.radio input { width: auto; }
+
+button.submit { margin-top: 28px; background: #059669; }
+
+/* ============ MENUS ============ */
+.menu-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 20; }
+
+/* App menu: slides in from the left like a real app drawer. */
+.menu-pane {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: 78%; max-width: 320px;
+  background: white; z-index: 30;
+  display: flex; flex-direction: column;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+  overflow-y: auto;
+}
+.nav-head { background: #2563eb; color: white; font-weight: 700; padding: 20px 16px; }
+.nav-item {
+  margin: 0; border-radius: 0; text-align: left;
+  background: white; color: #1a2027;
+  border-bottom: 1px solid #f2f4f7;
+}
+.nav-item.active { background: #eff4ff; color: #1d4ed8; font-weight: 600; }
+.nav-spacer { flex: 1; }
+.nav-item.interviewer-item {
+  background: #f2f4f7; color: #475467; font-size: 0.9rem;
+  border-top: 1px solid #e4e7ec;
+}
+
+/* Interviewer panel: a centred sheet, visibly different from the app. */
+.iv-pane {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 90%; max-width: 360px;
+  background: #fffaeb; border: 2px solid #f79009; border-radius: 12px;
+  padding: 20px; z-index: 40;
+}
+.menu-note { font-size: 0.9rem; color: #667085; margin: 4px 0; }

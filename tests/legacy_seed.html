@@ -1,0 +1,5 @@
+<script src="../js/vendor/localforage.min.js"></script>
+<script>
+const l = localforage.createInstance({name:"competency-app", storeName:"assessments"});
+Promise.all([l.setItem("__device_passphrase__","oldpass"), l.setItem("1700000000000",{id:1700000000000,respondentId:"OLD-1",totalTimeMs:5,synced:true,age:"3"})]).then(()=>document.title="seeded");
+</script>
